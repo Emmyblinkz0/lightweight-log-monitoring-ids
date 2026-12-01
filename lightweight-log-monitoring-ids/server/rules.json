@@ -1,0 +1,71 @@
+[
+  {
+    "name": "SSH Brute-Force Detection",
+    "enabled": true,
+    "log_source": "auth.log",
+    "event_type": "ssh_failed_login",
+    "threshold": 5,
+    "window_seconds": 60,
+    "group_by": "ip_address",
+    "severity": "WARNING",
+    "alert_message": "Multiple failed login attempts have been detected from the same IP address. Someone may be attempting to guess a password on your system.",
+    "recommended_action": "Check whether the IP address shown below is one you recognise. If not, consider blocking it using your firewall. You may also want to change the affected account password as a precaution."
+  },
+  {
+    "name": "Successful Login After Repeated Failures",
+    "enabled": true,
+    "log_source": "auth.log",
+    "event_type": "ssh_success_login",
+	"threshold": 1,
+	"window_seconds": 300,
+    "precondition": {
+      "event_type": "ssh_failed_login",
+	"threshold": 1,
+	"window_seconds": 300,
+      "min_count": 3,
+      "window_seconds": 300
+    },
+    "group_by": "ip_address",
+    "severity": "CRITICAL",
+    "alert_message": "A successful login occurred shortly after multiple failed login attempts from the same IP address. This may mean an unauthorised person has gained access to your system.",
+    "recommended_action": "Urgently check which user account logged in and from where. Change that account password immediately. Review any recent actions taken under that account."
+  },
+  {
+    "name": "Privilege Escalation via sudo",
+    "enabled": true,
+    "log_source": "auth.log",
+    "event_type": "sudo_command",
+    "excluded_users": ["root"],
+    "threshold": 1,
+    "window_seconds": 60,
+    "severity": "WARNING",
+    "alert_message": "A user account has attempted to use administrator-level (sudo) access on your system.",
+    "recommended_action": "Verify whether this action was intentional and carried out by a trusted person. If not, review that user account's recent activity and consider revoking their administrator privileges."
+  },
+  {
+    "name": "Repeated sudo Failures",
+    "enabled": true,
+    "log_source": "auth.log",
+    "event_type": "sudo_failure",
+    "threshold": 3,
+    "window_seconds": 300,
+    "severity": "WARNING",
+    "alert_message": "A user account has repeatedly failed to authenticate when attempting administrator-level access. This may indicate an unauthorised person attempting to escalate their privileges.",
+    "recommended_action": "Check which user account is shown below. If this activity is unexpected, change that account password and review its recent activity."
+  },
+  {
+    "name": "Unusual Service Activity",
+    "enabled": true,
+    "log_source": "syslog",
+    "event_type": "service_event",
+    "threshold": 1,
+    "window_seconds": 60,
+    "active_hours": { "start": "07:00", "end": "20:00" },
+    "invert_hours": false,
+    "group_by": null,
+    "severity": "WARNING",
+    "alert_message": "Unusual system activity has been detected outside of normal operating hours. A system service was started or stopped at an unexpected time.",
+    "recommended_action": "Review the service name listed in the alert details below. If you do not recognise it, or did not initiate this change, seek IT advice as this could indicate unauthorised activity or malware."
+  }
+]
+
